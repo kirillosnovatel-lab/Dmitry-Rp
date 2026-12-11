@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>Дмитрий RP — Дмитровск</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{display:block;width:100%;height:100%;touch-action:none}
+#menu{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#101820ee,#152b32dd),radial-gradient(circle at 70% 20%,#b52e2e,transparent 45%);z-index:10}
+.card{width:min(92vw,480px);padding:26px;border:1px solid #ffffff30;border-radius:22px;background:#101820eF;box-shadow:0 20px 70px #0009;text-align:center}
+h1{margin:0;color:#ff5555;font-size:clamp(30px,8vw,48px);letter-spacing:2px} .sub{color:#b9c6ce;margin:8px 0 24px}
+button{color:#fff;background:#182a35dd;border:1px solid #ffffff70;border-radius:14px;padding:13px 17px;font-weight:800;font-size:15px;touch-action:none}
+button:active{background:#b52e2e}
+#start{background:#bd3434;border:0;width:100%;font-size:18px;padding:17px}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}
+.panel{background:#101820d9;border:1px solid #ffffff30;border-radius:12px;padding:8px 11px;box-shadow:0 4px 18px #0005;font-size:12px}
+#logo{font-weight:900;color:#ff5555;letter-spacing:1px;font-size:16px}
+#stats{text-align:right;line-height:1.55}
+#controls{position:fixed;inset:auto 10px 12px;display:none;justify-content:space-between;align-items:end;gap:10px}
+.cluster{display:flex;gap:7px;align-items:end}
+.pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}
+.pad button{padding:0;font-size:20px;background:#101820bb}
+.pad .empty{visibility:hidden}
+.actions{display:grid;grid-template-columns:repeat(2,65px);gap:6px}
+.actions button{height:54px;padding:3px;font-size:11px}
+#drive{display:none;grid-template-columns:repeat(2,65px);gap:6px}
+#drive button{height:58px;padding:3px;font-size:12px}
+#hint{position:fixed;left:10px;bottom:10px;max-width:45vw;pointer-events:none}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);white-space:nowrap;display:none}
+#full{position:fixed;top:10px;left:50%;transform:translateX(-50%);pointer-events:auto}
+@media(pointer:coarse){#controls{display:flex}#hint{display:none}}
+@media(orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:#101820f5;place-items:center;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="menu"><div class="card"><h1>ДМИТРИЙ RP</h1><div class="sub">ДМИТРОВСК · РАННЯЯ СБОРКА</div><p>Открытый город. Заходи один или приглашай друга.</p>
+<div style="display:grid;gap:9px">
+<button id="start">ИГРАТЬ ОДНОМУ</button>
+<button id="createRoom">🌐 СОЗДАТЬ ОНЛАЙН-КОМНАТУ</button>
+<div style="display:flex;gap:7px"><input id="roomCode" placeholder="Код комнаты друга" autocomplete="off" style="min-width:0;flex:1;padding:12px;border-radius:12px;border:1px solid #ffffff55;background:#0b141b;color:white"><button id="joinRoom">ВОЙТИ</button></div>
+<div id="onlineStatus" style="font-size:12px;color:#b9c6ce">Для совместной игры оба откройте сайт по HTTPS.</div>
+</div>
+<p style="font-size:11px;color:#91a0aa">Онлайн-комната рассчитана на небольшую компанию. Казино использует игровые фишки, не реальные деньги.</p></div></div>
+<div id="rotate">📱<h2>Поверни телефон горизонтально</h2><p>Дмитрий RP рассчитана на альбомный режим.</p></div>
+<div id="top"><div class="panel"><div id="logo">ДМИТРИЙ RP</div><small>ДМИТРОВСК · ONLINE TEST</small></div><div class="panel" id="stats">₽ 25 000<br>Режим: <span id="mode">Пешком</span><br>Скорость: <span id="speed">0</span> км/ч</div></div>
+<button id="full">⛶ ПОЛНЫЙ ЭКРАН</button><button id="casinoBtn" style="position:fixed;top:48px;left:10px">🎰 КАЗИНО</button>
+<div id="hint" class="panel">WASD — движение · мышь/палец — камера · E — сесть/выйти · Shift — бег · В машине: W/S газ/тормоз, A/D поворот.</div>
+<div id="toast" class="panel"></div>
+<div id="casino" style="display:none;position:fixed;inset:0;z-index:15;background:#080d0fee;place-items:center;padding:15px">
+ <div class="card" style="max-width:430px"><h2 style="color:#ffd45b;margin:0">🎰 КАЗИНО ДМИТРОВСК</h2><p>Игровые фишки: <b id="chips">1000</b></p>
+ <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="slot">🎰 КРУТИТЬ СЛОТЫ · 100</button><button id="roulette">🎡 РУЛЕТКА · 100</button></div>
+ <div id="casinoResult" style="min-height:44px;padding:14px;color:#ffe08a">Удачи! Это игровые фишки.</div><button id="casinoClose">ВЫЙТИ ИЗ КАЗИНО</button></div>
+</div>
+<div id="controls">
+ <div class="cluster">
+  <div class="pad">
+   <button class="empty"></button><button data-key="w">▲</button><button class="empty"></button>
+   <button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
+   <button class="empty"></button><button class="empty"></button><button class="empty"></button>
+  </div>
+ </div>
+ <div class="cluster">
+  <div id="walk" class="actions"><button id="enter">E · МАШИНА</button><button id="run">БЕГ</button></div>
+  <div id="drive"><button data-key="a">◀ РУЛЬ</button><button data-key="d">РУЛЬ ▶</button><button data-key="w">ГАЗ</button><button data-key="s">ТОРМОЗ</button><button id="exitcar">ВЫЙТИ</button><button id="handbrake">РУЧНИК</button></div>
+ </div>
+</div>
+<script type="module">
+import Peer from "https://esm.sh/peerjs@1.5.4";
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dbbd0);scene.fog=new THREE.Fog(0x9dbbd0,100,430);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x59604a,2));
+const sun=new THREE.DirectionalLight(0xffe2bd,2.4);sun.position.set(-80,130,70);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x526d4c),road=mat(0x30363c),side=mat(0x9a9b91),line=mat(0xe4d59c),glass=mat(0x548092,.3,.2);
+const box=new THREE.BoxGeometry(1,1,1);
+function cube(parent,x,y,z,sx,sy,sz,m,shadow=true){const o=new THREE.Mesh(box,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+for(let n=-4;n<=4;n++){let p=n*90;cube(scene,p,.01,0,17,.08,900,road,false);cube(scene,0,.01,p,900,.08,17,road,false);
+ for(let k=-4;k<=4;k++){let q=k*90+45;cube(scene,p+10,.03,q,1,.02,3,line,false);cube(scene,q,.03,p+10,3,.02,1,line,false)}}
+const buildingM=[0x89949a,0xb3a08c,0x657d89,0x9c9b8d,0x7d777c].map(c=>mat(c));
+for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){if(Math.abs(x)<1&&Math.abs(z)<1)continue;let bx=x*90+45,bz=z*90+45,w=25+Math.random()*22,d=25+Math.random()*22,h=14+Math.random()*48;let b=cube(scene,bx,h/2,bz,w,h,d,buildingM[Math.floor(Math.random()*buildingM.length)]);cube(scene,bx,h+1,bz,w*.86,1,d*.86,mat(0x454b50));for(let yy=5;yy<h-3;yy+=6){for(let xx=-w/2+4;xx<w/2-2;xx+=6)cube(scene,bx+xx,yy,bz+d/2+.06,2.2,2.5,.12,glass,false)}}
+function makeCar(color=0xb52e2e){const g=new THREE.Group();cube(g,0,.65,0,2.5,.65,4.7,mat(color,.35,.35));cube(g,0,1.2,-.25,2.05,.75,2.25,glass);for(let x of [-1.25,1.25])for(let z of [-1.5,1.5]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,16),mat(0x151719));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w)}g.position.set(0,0,8);scene.add(g);return g}
+const car=makeCar();const traffic=[];for(let i=0;i<10;i++){let c=makeCar([0x315b8c,0xd1d1d1,0x252525,0xb7a23b,0x47724d][i%5]);c.position.set(-330+i*70,0,(i%2? -12:12));c.rotation.y=i%2?Math.PI:0;traffic.push({g:c,v:5+Math.random()*5})}
+const player=new THREE.Group();const body=cube(player,0,1,0,.7,1.5,.4,mat(0x242d39));const head=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),mat(0xc58f70));head.position.y=1.95;player.add(head);scene.add(player);player.position.set(4,0,0);
+// Separate casino building near the central avenue
+const casinoBuilding=cube(scene,-35,7,32,24,14,20,mat(0x261d2e));cube(scene,-35,14.2,32,26,.7,22,mat(0xffc64a));
+const casinoSign=cube(scene,-35,10,21.8,13,2,.25,mat(0xb72d45));
+const casinoLamp=new THREE.PointLight(0xffb52e,18,35);casinoLamp.position.set(-35,12,22);scene.add(casinoLamp);
+
+const keys={};let inCar=false,started=false,camYaw=0,camPitch=.22,speed=0,toastTimer=0;
+let chips=1000, peer=null, hostMode=false, roomConnections=new Map(), remotePlayers=new Map(), lastNet=0, myPeerId='';
+function makeRemote(){const g=new THREE.Group();cube(g,0,1,0,.7,1.5,.4,mat(0x3c7db8));const h=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0xc58f70));h.position.y=1.95;g.add(h);scene.add(g);return g}
+function setOnlineStatus(t){document.querySelector('#onlineStatus').textContent=t}
+function updateRemote(id,data){if(id===myPeerId)return;let r=remotePlayers.get(id);if(!r){r=makeRemote();remotePlayers.set(id,r)}r.position.set(data.x||0,0,data.z||0);r.rotation.y=data.rot||0}
+function localState(){const o=inCar?car:player;return {x:o.position.x,z:o.position.z,rot:o.rotation.y,inCar}}
+function sendToHost(data){if(peer&&peer.open){if(hostMode){for(const c of roomConnections.values())if(c.open)c.send(data)}else if(window.hostConn?.open)window.hostConn.send(data)}}
+function handlePeerData(conn,data){
+ if(data.type==='pos'){if(hostMode){updateRemote(conn.peer,data);for(const [id,c] of roomConnections)if(id!==conn.peer&&c.open)c.send({type:'remote',id:conn.peer,state:data.state})}else updateRemote(conn.peer,data.state)}
+ if(data.type==='remote')updateRemote(data.id,data.state);
+ if(data.type==='welcome'&&!hostMode){myPeerId=peer.id;setOnlineStatus('Подключено к комнате '+data.room)}
+}
+function startNetwork(isHost,code=''){
+ return new Promise((resolve,reject)=>{
+  try{
+   peer=new Peer();
+   peer.on('open',id=>{
+    myPeerId=id;hostMode=isHost;
+    if(isHost){setOnlineStatus('Комната создана! Код: '+id+' — отправь его другу.');document.querySelector('#roomCode').value=id;resolve(id)}
+    else {const conn=peer.connect(code,{reliable:true});window.hostConn=conn;conn.on('open',()=>{conn.send({type:'hello'});setOnlineStatus('Подключено! Загружаем игрока…');resolve(id)});conn.on('data',d=>handlePeerData(conn,d));conn.on('error',e=>setOnlineStatus('Ошибка соединения: '+e.message))}
+   });
+   peer.on('connection',conn=>{if(!isHost)return;roomConnections.set(conn.peer,conn);conn.on('data',d=>{if(d.type==='hello'){conn.send({type:'welcome',room:peer.id});const st=localState();conn.send({type:'remote',id:peer.id,state:st})}else handlePeerData(conn,d)});conn.on('close',()=>{roomConnections.delete(conn.peer);const r=remotePlayers.get(conn.peer);if(r){scene.remove(r);remotePlayers.delete(conn.peer)}})});
+   peer.on('error',e=>{setOnlineStatus('Сеть: '+e.type+'. Проверьте код и интернет.');notify('Не удалось подключиться к онлайн-комнате')});
+  }catch(e){reject(e)}
+ });
+}
+
+function notify(s){const t=document.querySelector('#toast');t.textContent=s;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2200)}
+function enterCar(){if(!inCar&&player.position.distanceTo(car.position)<9){inCar=true;notify('Ты сел в машину')}else if(inCar){inCar=false;player.position.copy(car.position).add(new THREE.Vector3(3,0,0));speed=0;notify('Ты вышел из машины')}else notify('Подойди ближе к машине')}
+document.querySelector('#enter').onclick=enterCar;document.querySelector('#exitcar').onclick=enterCar;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')enterCar();if(e.key===' ')speed*=.92});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.querySelector('#run').onpointerdown=()=>keys.shift=true;document.querySelector('#run').onpointerup=()=>keys.shift=false;
+document.querySelector('#handbrake').onpointerdown=()=>speed*=.55;
+let dragging=false,lastX=0,lastY=0;canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){camYaw-=(e.clientX-lastX)*.006;camPitch=Math.max(-.1,Math.min(.8,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+document.querySelector('#full').onclick=async()=>{try{await document.documentElement.requestFullscreen?.();await screen.orientation?.lock?.('landscape')}catch(e){notify('Если браузер не разрешил — поверни телефон вручную')}};
+document.querySelector('#start').onclick=async()=>{document.querySelector('#menu').style.display='none';started=true;try{await document.documentElement.requestFullscreen?.();await screen.orientation?.lock?.('landscape')}catch(e){}};
+
+document.querySelector('#createRoom').onclick=async()=>{setOnlineStatus('Создаём комнату…');try{await startNetwork(true);document.querySelector('#menu').style.display='none';started=true;notify('Комната готова — отправь другу код')}catch(e){setOnlineStatus('Не получилось создать комнату')}};
+document.querySelector('#joinRoom').onclick=async()=>{const code=document.querySelector('#roomCode').value.trim();if(!code){setOnlineStatus('Сначала введи код комнаты друга');return}setOnlineStatus('Подключаемся…');try{await startNetwork(false,code);document.querySelector('#menu').style.display='none';started=true;notify('Ты в игре с другом!')}catch(e){setOnlineStatus('Не получилось подключиться')}};
+document.querySelector('#casinoBtn').onclick=()=>document.querySelector('#casino').style.display='grid';
+document.querySelector('#casinoClose').onclick=()=>document.querySelector('#casino').style.display='none';
+document.querySelector('#slot').onclick=()=>{if(chips<100){document.querySelector('#casinoResult').textContent='Не хватает фишек!';return}chips-=100;const a=['🍒','🍋','🔔','💎','7️⃣'],v=[a[Math.random()*a.length|0],a[Math.random()*a.length|0],a[Math.random()*a.length|0]];let win=v[0]===v[1]&&v[1]===v[2]?700:v[0]===v[1]||v[1]===v[2]?150:0;chips+=win;document.querySelector('#casinoResult').textContent=v.join('  ')+' — '+(win?'Выигрыш '+win+' фишек!':'Не повезло!');document.querySelector('#chips').textContent=chips};
+document.querySelector('#roulette').onclick=()=>{if(chips<100){document.querySelector('#casinoResult').textContent='Не хватает фишек!';return}chips-=100;const n=Math.floor(Math.random()*37),win=n===0?1800:n%2===0?180:0;chips+=win;document.querySelector('#casinoResult').textContent='Выпало '+n+' — '+(win?'Выигрыш '+win+' фишек!':'Ставка проиграла');document.querySelector('#chips').textContent=chips};
+function loop(){requestAnimationFrame(loop);const dt=Math.min(renderer.info.render.frame?0.035:.016,.035);
+ if(started){if(inCar){if(keys.w)speed=Math.min(speed+dt*17,34);else if(keys.s)speed=Math.max(speed-dt*24,-10);else speed*=.985;if(keys.a)car.rotation.y+=dt*(.8+Math.abs(speed)*.025)*Math.sign(speed||1);if(keys.d)car.rotation.y-=dt*(.8+Math.abs(speed)*.025)*Math.sign(speed||1);car.position.x+=Math.sin(car.rotation.y)*speed*dt;car.position.z+=Math.cos(car.rotation.y)*speed*dt;player.position.copy(car.position)}else{let f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0);let v=keys.shift?12:7;player.position.x+=(Math.sin(camYaw)*f+Math.cos(camYaw)*s)*v*dt;player.position.z+=(Math.cos(camYaw)*f-Math.sin(camYaw)*s)*v*dt;if(f||s)player.rotation.y=Math.atan2(Math.sin(camYaw)*f+Math.cos(camYaw)*s,Math.cos(camYaw)*f-Math.sin(camYaw)*s)}
+ for(const t of traffic){t.g.position.x+=t.v*dt;if(t.g.position.x>380)t.g.position.x=-380}
+ if(peer&&peer.open&&performance.now()-lastNet>100){lastNet=performance.now();const packet={type:'pos',state:localState()};if(hostMode){for(const c of roomConnections.values())if(c.open)c.send({type:'remote',id:peer.id,state:packet.state});}else if(window.hostConn?.open)window.hostConn.send(packet)}
+ document.querySelector('#mode').textContent=inCar?'За рулём':'Пешком';document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6);document.querySelector('#walk').style.display=inCar?'none':'grid';document.querySelector('#drive').style.display=inCar?'grid':'none';
+ const target=inCar?car.position:player.position;const dist=inCar?13:9;const desired=new THREE.Vector3(target.x+Math.sin(camYaw)*Math.cos(camPitch)*dist,target.y+4+camPitch*7+Math.sin(camPitch)*dist,target.z+Math.cos(camYaw)*Math.cos(camPitch)*dist);camera.position.lerp(desired,.12);camera.lookAt(target.x,target.y+1,target.z)}
+ renderer.render(scene,camera)}
+loop();
+</script>
+</body></html>
